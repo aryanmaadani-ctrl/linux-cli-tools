@@ -94,8 +94,11 @@ def services(servicename):
             click.echo(output)
 
         operation = click.prompt(f"Choose the operation you want to do with {servicename}")
-        subprocess.run(["sudo","systemctl",operation, servicename],capture_output=True)
-        subprocess.run(["systemctl" , "status" , servicename])
+        if str(operation) in ["start", "stop","enable","disable"]:
+            subprocess.run(["sudo","systemctl",operation, servicename],capture_output=True)
+            subprocess.run(["systemctl" , "status" , servicename])
+        else:
+            click.echo("Invalid Operation!")
 
 
 #option 3 --> check logs
