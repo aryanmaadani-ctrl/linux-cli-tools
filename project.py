@@ -12,7 +12,7 @@ def main():
 @click.argument('operation')
 def usermanagement(operation):
 
-    '''commands: adduser, deluser, changeusername, passwd'''
+    '''adduser, deluser, changeusername, passwd'''
 
     if operation == 'adduser':
 
@@ -67,9 +67,8 @@ def usermanagement(operation):
 @main.command()
 @click.argument('servicename')
 def services(servicename):
-    ''' commands: Enter the Operation and the name of the service '''
+    '''Enter the Operation and the name of the service '''
     pass
-
 
 
 #option 3 --> check logs
