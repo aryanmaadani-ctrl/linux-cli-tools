@@ -1,5 +1,6 @@
 import click
 import subprocess
+from shlex import split
 
 @click.group()
 @click.help_option('--help','-h',help='We have created a tool in order to use some linux commands, you can use the following commands')
@@ -67,8 +68,34 @@ def usermanagement(operation):
 @main.command()
 @click.argument('servicename')
 def services(servicename):
-    '''Enter the Operation and the name of the service '''
-    pass
+    ''' commands: Enter the Operation and the name of the service '''
+    service_exists = subprocess.run(["systemctl","status", servicename],capture_output=True)
+    if "could not be found" in str(service_exists.stderr):
+        click.echo(f"{servicename} Does not exist.")
+
+    else:
+        service_status = subprocess.Popen(("systemctl","status", servicename), stdout=subprocess.PIPE)
+        output = subprocess.check_output(("grep", "-e" ,"active", "-e", "loaded"), stdin=service_status.stdout)
+        
+        if "running" in str(output) and "enabled" in str(output):
+            click.echo(f"{servicename} status:")
+            click.echo(output)
+
+        elif "running" in str(output) and not "enabled" in str(output):
+            click.echo(f"{servicename} status:")
+            click.echo(output)
+
+        elif not "running" in str(output) and "enabled" in str(output):
+            click.echo(f"{servicename} status:")
+            click.echo(output)
+
+        elif not "running" in str(output) and not "enabled" in str(output):
+            click.echo(f"{servicename} status:")
+            click.echo(output)
+
+        operation = click.prompt(f"Choose the operation you want to do with {servicename}")
+        subprocess.run(["sudo","systemctl",operation, servicename],capture_output=True)
+        subprocess.run(["systemctl" , "status" , servicename])
 
 
 #option 3 --> check logs
