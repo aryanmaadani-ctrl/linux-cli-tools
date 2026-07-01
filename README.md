@@ -12,5 +12,4 @@ A command-line tool written in python using Click library.
 # Requirements
 
 - Python 3.12
-- click
-- subprocess
+- click 8.1.6
