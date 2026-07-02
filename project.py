@@ -1,6 +1,7 @@
 import click
 import subprocess
 import logging
+import re
 
 logging.basicConfig(filename='logs.txt', format='%(process)d-%(levelname)d-%(message)d-%(asctime)s')
 logger = logging.getLogger(__name__)
@@ -101,10 +102,17 @@ def services(servicename):
 
 #option 3 --> find <filename>
 @main.command()
-@click.argument('logs')
-def check_logs(logs):
-    ''' checking logs'''
-    pass
+@click.argument('name')
+def find(name):
+    ''' finds a specific Directory on system and locate '''
+    find_output = subprocess.run(["find","/", name], capture_output=True)
+    find_output = find_output.stdout.decode().split()
+    pattern = re.compile(fr"/{name}$")
+    for i in find_output:
+        if re.search(pattern,i):
+            click.echo(i)
+        
+
 
 
 
