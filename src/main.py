@@ -1,10 +1,8 @@
 import click
-import subprocess
-import logging
-import re
 
-logging.basicConfig(format='%(process)d-%(levelname)d-%(message)d-%(asctime)s')
-logger = logging.getLogger(__name__)
+from commands.user import user_management
+from commands.service import services
+from commands.find import find
 
 
 @click.group()
@@ -16,123 +14,10 @@ def main():
     '''
     pass
 
-#option 1 --> user management
-@main.command()
-@click.argument('operation')
-@click.option("-n", "--name", help="Username")
-def user_management(operation, name):
+main.add_command(user_management)
+main.add_command(services)
+main.add_command(find)
 
-    '''
-    tools:
-    - adduser
-    - deluser
-    - changeusername
-    - passwd
-    '''
-
-    if operation == 'adduser':
-
-        user_exist = subprocess.run(['id', name], capture_output=True)
-
-        if user_exist.returncode == 0:
-            click.echo("Username Already taken, try another username!")
-        else:
-            password = click.prompt("Enter your password", hide_input=True)
-            subprocess.run(["sudo","useradd", '-p', password, name])
-            click.echo("User Successfully created.")
-
-    elif operation == 'deluser':
-
-        
-        user_exist = subprocess.run(['id', name], capture_output=True)
-        
-        if user_exist.returncode != 0:
-            click.echo("The User you just entered doesn't exists")
-
-        else:
-            subprocess.run(["sudo", "userdel", "-r", name], capture_output=True)
-            click.echo(f"{name} Successfully Deleted.")
-
-    elif operation == 'changeusername':
-
-
-        user_exist = subprocess.run(['id', name], capture_output=True)
-
-        if user_exist.returncode != 0:
-            click.echo("The User you just entered doesn't exists")
-
-        else:
-            new_username = click.prompt("Enter new username")
-            subprocess.run(["sudo", "usermod","-l" , new_username, name],capture_output=True)
-            click.echo(f"Username Successfully changed to --> {new_username}.")
-
-    elif operation == 'passwd':
-
-        user_exist = subprocess.run(['id', name], capture_output=True)
-
-        if user_exist.returncode != 0:
-            click.echo("The Username you just entered doesn't exists.")
-        else:
-            new_password = click.prompt("Enter new password", hide_input=True, confirmation_prompt=True)
-            subprocess.run(["sudo", "passwd", name, new_password],capture_output=True)
-            click.echo(f"The password for user {name} Successfully changed.")
-
-
-#option 2 --> service management
-@main.command()
-@click.argument('servicename')
-def services(servicename):
-    '''
-    tools: 
-    - start
-    - stop
-    - enable
-    - disable
-    '''
-    service_exists = subprocess.run(["systemctl","status", servicename],capture_output=True)
-    if "could not be found" in str(service_exists.stderr):
-        click.echo(f"{servicename} Does not exist.")
-        logger.info("service does not exists")
-
-    else:
-        logger.info("service exists")
-        service_status = subprocess.Popen(("systemctl","status", servicename), stdout=subprocess.PIPE)
-        logger.info("service name captured from user")
-
-        output = subprocess.check_output(("grep", "-e" ,"active", "-e", "loaded"), stdin=service_status.stdout)
-        logger.info("status of the service getting checked...")
-
-        click.echo(f"{servicename} status:")
-        click.echo(output)
-        logger.info("Displaying the status of service name")
-
-        operation = click.prompt(f"Choose the operation you want to do with {servicename}")
-
-        if str(operation) in ["start", "stop","enable","disable"]:
-            subprocess.run(["sudo","systemctl",operation, servicename],capture_output=True)
-            logs = subprocess.Popen(["journalctl", "-u", servicename], stdout=subprocess.PIPE)
-            click.echo(subprocess.check_output(("tail","-n","5"), stdin=(logs.stdout)))
-        else:
-            click.echo("Invalid Operation!")
-
-#option 3 --> find <filename>
-@main.command()
-@click.argument('name')
-@click.option("--path", "-p", default="/", help="Path of the Directory to search")
-def find(name,path):
-    ''' Locate Directories by name'''
-    find_output = subprocess.run(["find", path,"-name", name], capture_output=True)
-    find_output = find_output.stdout.decode().split()
-    pattern = re.compile(fr"/{name}$")
-    for i in find_output:
-        if re.search(pattern,i):
-            click.echo(i)
-
-
-
-
-
-#option 4 -- find a file or directory on system
 
 if __name__ == "__main__":
     main()
