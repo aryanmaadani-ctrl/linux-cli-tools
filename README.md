@@ -16,4 +16,16 @@ A command-line tool written in python using Click library.
 
 ## help
 
-![help](assets/user_guide.png)
+![help](assets/help.png)
+
+## Find command
+
+![Find](assets/find.png)
+
+## Service command
+
+![Service](assets/service.png)
+
+## user-management command
+
+![service](assets/users.png)
