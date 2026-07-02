@@ -111,7 +111,7 @@ def find(name):
     for i in find_output:
         if re.search(pattern,i):
             click.echo(i)
-        
+
 
 
 
