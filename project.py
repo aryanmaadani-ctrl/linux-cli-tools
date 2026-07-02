@@ -8,17 +8,24 @@ logger = logging.getLogger(__name__)
 
 
 @click.group()
-@click.help_option('--help','-h',help='We have created a tool in order to use some linux commands, you can use the following commands')
+@click.help_option('--help','-h',help='Show help message')
 def main():
-    '''Show my better message and exit'''
+    '''
+    Linux Cli tool
+    
+    A command-line tool for managing Linux user, Services and Searching Directories
+    '''
     pass
 
 #option 1 --> user management
 @main.command()
 @click.argument('operation')
-def usermanagement(operation):
+def user_management(operation):
 
-    '''adduser, deluser, changeusername, passwd'''
+    '''
+    Manage Linux Users
+    tools: adduser, deluser, changeusername, passwd
+    '''
 
     if operation == 'adduser':
 
@@ -73,7 +80,10 @@ def usermanagement(operation):
 @main.command()
 @click.argument('servicename')
 def services(servicename):
-    ''' commands: Enter the Operation and the name of the service '''
+    '''
+    Manage Linux Services
+    tools: start, stop, enable, disable
+    '''
     service_exists = subprocess.run(["systemctl","status", servicename],capture_output=True)
     if "could not be found" in str(service_exists.stderr):
         click.echo(f"{servicename} Does not exist.")
@@ -104,7 +114,7 @@ def services(servicename):
 @main.command()
 @click.argument('name')
 def find(name):
-    ''' finds a specific Directory on system and locate '''
+    ''' Locate Directories by name'''
     find_output = subprocess.run(["find","/", name], capture_output=True)
     find_output = find_output.stdout.decode().split()
     pattern = re.compile(fr"/{name}$")
