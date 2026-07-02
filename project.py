@@ -23,8 +23,11 @@ def main():
 def user_management(operation):
 
     '''
-    Manage Linux Users
-    tools: adduser, deluser, changeusername, passwd
+    tools:
+    - adduser
+    - deluser
+    - changeusername
+    - passwd
     '''
 
     if operation == 'adduser':
@@ -81,8 +84,11 @@ def user_management(operation):
 @click.argument('servicename')
 def services(servicename):
     '''
-    Manage Linux Services
-    tools: start, stop, enable, disable
+    tools: 
+    - start
+    - stop
+    - enable
+    - disable
     '''
     service_exists = subprocess.run(["systemctl","status", servicename],capture_output=True)
     if "could not be found" in str(service_exists.stderr):
