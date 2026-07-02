@@ -3,7 +3,7 @@ import subprocess
 import logging
 import re
 
-logging.basicConfig(filename='logs.txt', format='%(process)d-%(levelname)d-%(message)d-%(asctime)s')
+logging.basicConfig(format='%(process)d-%(levelname)d-%(message)d-%(asctime)s')
 logger = logging.getLogger(__name__)
 
 
