@@ -1,4 +1,4 @@
-#linux CLI Tool
+# linux CLI Tool
 
 A command-line tool written in python using Click library.
 
