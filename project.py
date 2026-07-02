@@ -1,6 +1,10 @@
 import click
 import subprocess
-from shlex import split
+import logging
+
+logging.basicConfig(filename='logs.txt', format='%(process)d-%(levelname)d-%(message)d-%(asctime)s')
+logger = logging.getLogger(__name__)
+
 
 @click.group()
 @click.help_option('--help','-h',help='We have created a tool in order to use some linux commands, you can use the following commands')
@@ -72,36 +76,30 @@ def services(servicename):
     service_exists = subprocess.run(["systemctl","status", servicename],capture_output=True)
     if "could not be found" in str(service_exists.stderr):
         click.echo(f"{servicename} Does not exist.")
+        logger.info("service does not exists")
 
     else:
+        logger.info("service exists")
         service_status = subprocess.Popen(("systemctl","status", servicename), stdout=subprocess.PIPE)
+        logger.info("service name captured from user")
+
         output = subprocess.check_output(("grep", "-e" ,"active", "-e", "loaded"), stdin=service_status.stdout)
-        
-        if "running" in str(output) and "enabled" in str(output):
-            click.echo(f"{servicename} status:")
-            click.echo(output)
+        logger.info("status of the service getting checked...")
 
-        elif "running" in str(output) and not "enabled" in str(output):
-            click.echo(f"{servicename} status:")
-            click.echo(output)
-
-        elif not "running" in str(output) and "enabled" in str(output):
-            click.echo(f"{servicename} status:")
-            click.echo(output)
-
-        elif not "running" in str(output) and not "enabled" in str(output):
-            click.echo(f"{servicename} status:")
-            click.echo(output)
+        click.echo(f"{servicename} status:")
+        click.echo(output)
+        logger.info("Displaying the status of service name")
 
         operation = click.prompt(f"Choose the operation you want to do with {servicename}")
+
         if str(operation) in ["start", "stop","enable","disable"]:
             subprocess.run(["sudo","systemctl",operation, servicename],capture_output=True)
-            subprocess.run(["systemctl" , "status" , servicename])
+            logs = subprocess.Popen(["journalctl", "-u", servicename], stdout=subprocess.PIPE)
+            click.echo(subprocess.check_output(("tail","-n","5"), stdin=(logs.stdout)))
         else:
             click.echo("Invalid Operation!")
 
-
-#option 3 --> check logs
+#option 3 --> find <filename>
 @main.command()
 @click.argument('logs')
 def check_logs(logs):
