@@ -13,3 +13,7 @@ A command-line tool written in python using Click library.
 - Python 3.12
 - click 8.1.6
 - plocate 1.1.19
+
+## help
+
+![help](assets/user_guide.png)
